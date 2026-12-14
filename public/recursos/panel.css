@@ -1,0 +1,114 @@
+/* =====================================================================
+   Panel interno (vincular, mis cajas, panel de consumo)
+   ===================================================================== */
+body.interior { background: var(--crema); min-height: 100vh; }
+.contenido { padding: 34px 0 80px; }
+.gris { color: var(--gris); }
+.chico { font-size: 13.5px; }
+.usuario { width: 36px; height: 36px; border-radius: 50%; background: var(--lima); display: grid; place-items: center; font-weight: 700; text-transform: uppercase; }
+.acciones-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.acciones-fila.separadas { justify-content: flex-end; margin-top: 8px; }
+
+/* ---------------------------------------------------------------- vincular */
+.centrado { display: grid; place-items: center; min-height: 60vh; }
+.caja-chica { padding: 40px; width: min(520px, 100%); text-align: center; }
+.caja-chica h1 { font-size: 32px; margin-bottom: 12px; }
+.caja-chica form { margin: 22px 0 16px; }
+.codigo-grande { font-family: var(--titulo); font-size: 46px; letter-spacing: .16em; margin: 16px 0 0; padding: 14px; border-radius: 14px; background: var(--crema); }
+.codigo-caja { font-family: var(--titulo); letter-spacing: .1em; }
+.caja-chica .acciones-fila { justify-content: center; margin-top: 18px; }
+
+/* ---------------------------------------------------------------- mis cajas */
+.encabezado-panel { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+.encabezado-panel h1 { font-size: clamp(32px, 4vw, 46px); }
+.encabezado-panel .antetitulo { margin-bottom: 8px; }
+.vacio { padding: 48px; text-align: center; max-width: 640px; margin: 30px auto; }
+.vacio-icono { width: 64px; height: 64px; border-radius: 18px; background: var(--lima); display: grid; place-items: center; margin: 0 auto 20px; font-size: 30px; }
+.vacio h2 { font-size: 28px; margin-bottom: 10px; }
+.vacio p + p { margin-top: 14px; }
+.lista-cajas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.caja-item { padding: 24px; display: grid; gap: 4px; box-shadow: none; transition: border-color .15s; }
+.caja-item:hover { border-color: var(--marino); }
+.caja-item b { font-family: var(--titulo); font-size: 22px; }
+
+/* ---------------------------------------------------------------- selector de toma */
+.selector { display: inline-flex; gap: 4px; padding: 5px; background: var(--blanco); border: 1px solid var(--linea); border-radius: 999px; margin-bottom: 22px; flex-wrap: wrap; max-width: 100%; }
+.selector button { border: 0; background: none; padding: 9px 18px; border-radius: 999px; font-weight: 600; font-size: 14.5px; cursor: pointer; color: var(--gris); display: inline-flex; align-items: center; gap: 8px; }
+.selector button:hover { color: var(--marino); }
+.selector button[aria-pressed="true"] { background: var(--marino); color: var(--blanco); }
+.selector .punto { width: 8px; height: 8px; }
+
+/* ---------------------------------------------------------------- cifras */
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.cifra { padding: 20px 22px; box-shadow: none; }
+.cifra > span { font-size: 13px; color: var(--gris); font-weight: 500; }
+.cifra b { display: block; font-family: var(--titulo); font-size: 34px; letter-spacing: -0.03em; line-height: 1.15; margin: 4px 0 2px; }
+.cifra small { color: var(--gris); font-size: 13px; }
+.cifra.oscura { background: var(--marino); color: var(--blanco); border-color: var(--marino); }
+.cifra.oscura > span, .cifra.oscura small { color: #C2CAE0; }
+.cifra.oscura b { color: var(--lima); }
+
+/* ---------------------------------------------------------------- alertas */
+.alertas { display: grid; gap: 10px; margin-bottom: 18px; }
+.alerta { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 14px; background: var(--blanco); border: 1px solid var(--linea); border-left: 5px solid var(--naranja); }
+.alerta.corte { border-left-color: var(--rojo); }
+.alerta.conexion { border-left-color: var(--gris-claro); }
+.alerta b { display: block; font-size: 15px; }
+.alerta p { color: var(--gris); font-size: 14px; }
+.alerta .boton { margin-left: auto; }
+
+/* ---------------------------------------------------------------- grafico */
+.bloque { padding: 24px; margin-bottom: 18px; box-shadow: none; }
+.bloque-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.bloque h2 { font-size: 22px; }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--gris); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.grafico { height: 240px; position: relative; }
+.grafico svg { width: 100%; height: 100%; overflow: visible; }
+.grafico .vacio-grafico { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gris); font-size: 14px; text-align: center; padding: 20px; }
+
+/* ---------------------------------------------------------------- tomas */
+.tomas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tomas.una { grid-template-columns: 1fr; }
+.tomas.una .medidas { grid-template-columns: repeat(4, 1fr); }
+.toma { padding: 22px; box-shadow: none; display: flex; flex-direction: column; gap: 14px; }
+.toma-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.toma-cabecera h3 { font-size: 20px; display: flex; align-items: center; gap: 9px; }
+.toma-watts { font-family: var(--titulo); font-size: 48px; letter-spacing: -0.04em; line-height: 1; }
+.toma-watts small { font-size: 18px; color: var(--gris); letter-spacing: 0; margin-left: 4px; }
+.barra-carga { height: 8px; border-radius: 99px; background: var(--crema); overflow: hidden; }
+.barra-carga i { display: block; height: 100%; border-radius: 99px; background: var(--verde); transition: width .4s, background .4s; }
+.medidas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 13px; color: var(--gris); }
+.medidas b { display: block; color: var(--marino); font-size: 15px; }
+.toma-plata { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 14px; border-top: 1px solid var(--linea); font-size: 13px; color: var(--gris); }
+.toma-plata b { display: block; color: var(--marino); font-family: var(--titulo); font-size: 20px; }
+.toma-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; }
+
+/* interruptor */
+.interruptor { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; border: 0; background: none; padding: 0; }
+.interruptor .riel { width: 48px; height: 28px; border-radius: 99px; background: #D5D9E2; position: relative; transition: background .2s; }
+.interruptor .riel::after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--blanco); top: 3px; left: 3px; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.interruptor[aria-checked="true"] .riel { background: var(--verde); }
+.interruptor[aria-checked="true"] .riel::after { left: 23px; }
+.interruptor:disabled { opacity: .5; cursor: default; }
+
+/* ---------------------------------------------------------------- ajustes */
+.dialogo { border: 0; padding: 30px; width: min(620px, calc(100% - 32px)); margin: auto; }
+.dialogo::backdrop { background: rgba(14, 26, 58, .45); }
+.dialogo h2 { font-size: 26px; margin-bottom: 20px; }
+.tres-columnas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.zona-peligro { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--linea); margin-top: 22px; padding-top: 18px; }
+
+@media (max-width: 960px) {
+  .cifras { grid-template-columns: 1fr 1fr; }
+  .tomas { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .cifra b { font-size: 26px; }
+  .tres-columnas { grid-template-columns: 1fr; }
+  .medidas { grid-template-columns: 1fr 1fr; }
+  .alerta { flex-wrap: wrap; }
+  .alerta .boton { margin-left: 0; }
+  .caja-chica { padding: 28px 20px; }
+  .codigo-grande { font-size: 34px; }
+}
