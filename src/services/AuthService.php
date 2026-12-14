@@ -39,6 +39,7 @@ class AuthService
       return ["errores" => $errores];
     }
 
+    // Nunca se guarda la contrasena: solo su hash bcrypt (con sal propia y lento a proposito).
     $this->usuarios->crear($nombre, $email, password_hash($password, PASSWORD_DEFAULT));
 
     return ["errores" => []];
@@ -52,6 +53,8 @@ class AuthService
 
     $usuario = $this->usuarios->buscarPorEmail($email);
 
+    // Mismo mensaje si el email no existe o si la contrasena esta mal: asi no se puede averiguar
+    // que emails tienen cuenta.
     if ($usuario === false || !password_verify($password, $usuario["password_hash"])) {
       return ["errores" => ["Email o contraseña incorrectos."], "usuario" => null];
     }

@@ -15,7 +15,9 @@ class AuthController
 
   public function showRegister(Request $request, Response $response): Response
   {
-    return view($this->renderer, $response, "auth/register.php");
+    return view($this->renderer, $response, "auth/register.php", [
+      "redirect" => $request->getQueryParams()["redirect"] ?? null,
+    ]);
   }
 
   public function register(Request $request, Response $response): Response
@@ -28,10 +30,15 @@ class AuthController
       return view($this->renderer, $response->withStatus(422), "auth/register.php", [
         "errores" => $resultado["errores"],
         "old" => $data,
+        "redirect" => $data["redirect"] ?? null,
       ]);
     }
 
-    return $response->withHeader("Location", "/auth/login?registrado=1")->withStatus(303);
+    // Si venia de escanear un QR, despues del login vuelve a /vincular/...
+    $redirect = $data["redirect"] ?? null;
+    $siguiente = is_string($redirect) && str_starts_with($redirect, "/") ? "&redirect=" . urlencode($redirect) : "";
+
+    return $response->withHeader("Location", "/auth/login?registrado=1" . $siguiente)->withStatus(303);
   }
 
   public function showLogin(Request $request, Response $response): Response
@@ -64,11 +71,12 @@ class AuthController
 
     $usuario = $resultado["usuario"];
 
+    // Id de sesion nuevo al iniciar sesion: evita la fijacion de sesion.
     session_regenerate_id(true);
     $_SESSION["user_id"] = $usuario["id"];
     $_SESSION["user_nombre"] = $usuario["nombre"];
 
-    $destino = is_string($redirect) && str_starts_with($redirect, "/") ? $redirect : "/entidad";
+    $destino = is_string($redirect) && str_starts_with($redirect, "/") ? $redirect : "/panel";
 
     return $response->withHeader("Location", $destino)->withStatus(303);
   }

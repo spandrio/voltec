@@ -1,0 +1,175 @@
+/* =====================================================================
+   Voltec · Eco Smart Grid — estilos compartidos (landing, acceso y panel)
+   ===================================================================== */
+:root {
+  --marino: #0E1A3A;
+  --marino-2: #16264F;
+  --marino-3: #22356B;
+  --crema: #F6F3EC;
+  --blanco: #FFFFFF;
+  --naranja: #F28C28;
+  --naranja-2: #C2620F;
+  --lima: #D7F36B;
+  --cielo: #8FB7FF;
+  --rosa: #FF9EB1;
+  --rojo: #E2533F;
+  --verde: #1F8A5B;
+  --gris: #5E6678;
+  --gris-claro: #98A0B3;
+  --linea: #E7E2D7;
+  --sombra: 0 30px 60px -30px rgba(14, 26, 58, .35);
+  --titulo: 'Space Grotesk', system-ui, sans-serif;
+  --texto: 'Inter', system-ui, sans-serif;
+  --radio: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--texto);
+  color: var(--marino);
+  background: var(--blanco);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, h4 { font-family: var(--titulo); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+
+.contenedor { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.antetitulo {
+  display: inline-block;
+  font-size: 13px; font-weight: 600;
+  color: var(--naranja-2);
+  margin-bottom: 14px;
+}
+.antetitulo.claro { color: var(--naranja); }
+
+/* ---------------------------------------------------------------- botones */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 24px; border-radius: 999px;
+  font-weight: 600; font-size: 15px;
+  border: 1.5px solid transparent; cursor: pointer;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+  white-space: nowrap;
+}
+.boton:hover { transform: translateY(-1px); }
+.boton:disabled { opacity: .5; cursor: default; transform: none; }
+.boton-oscuro { background: var(--marino); color: var(--blanco); }
+.boton-oscuro:hover { background: var(--marino-3); }
+.boton-claro { background: var(--blanco); border-color: var(--linea); }
+.boton-claro:hover { border-color: var(--marino); }
+.boton-lima { background: var(--lima); color: var(--marino); }
+.boton-chico { padding: 9px 16px; font-size: 14px; }
+.boton-peligro { background: #FCE9E6; color: #9B2C1C; }
+.flecha::after { content: "→"; }
+
+/* ---------------------------------------------------------------- barra superior */
+.barra {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s;
+}
+.barra.con-borde { border-bottom-color: var(--linea); }
+.barra .contenedor { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 20px; }
+.marca { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 700; font-size: 21px; letter-spacing: -0.03em; }
+.marca-icono {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--marino); color: var(--lima);
+  display: grid; place-items: center;
+}
+.marca-icono svg { width: 18px; height: 18px; }
+img.marca-icono { display: block; object-fit: cover; }
+.marca small { display: block; font-family: var(--texto); font-weight: 500; font-size: 10.5px; letter-spacing: .02em; color: var(--gris); margin-top: -3px; }
+.menu { display: flex; gap: 34px; list-style: none; font-size: 15px; font-weight: 500; }
+.menu a:hover { color: var(--naranja-2); }
+.barra-acciones { display: flex; align-items: center; gap: 10px; }
+
+/* ---------------------------------------------------------------- tarjetas genericas */
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.pastilla {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: #EAF6EF; color: var(--verde);
+}
+.pastilla::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pastilla.en-vivo::before { animation: latido 1.6s infinite; }
+.pastilla.gris { background: #EEF0F4; color: var(--gris); }
+.pastilla.roja { background: #FCE9E6; color: #B23A26; }
+.pastilla.naranja { background: #FFF1E2; color: var(--naranja-2); }
+.pastilla.azul { background: #E8F0FF; color: #2F5CC7; }
+@keyframes latido { 50% { opacity: .25; } }
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+/* ---------------------------------------------------------------- formularios */
+.campo { display: block; margin-bottom: 16px; }
+.campo span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.campo input {
+  width: 100%; padding: 13px 15px;
+  border: 1.5px solid var(--linea); border-radius: 12px;
+  background: var(--blanco); font-size: 15px;
+}
+.campo input:focus { outline: none; border-color: var(--marino); }
+.campo small { display: block; color: var(--gris); font-size: 12.5px; margin-top: 5px; }
+.aviso { border-radius: 12px; padding: 13px 16px; font-size: 14px; margin-bottom: 18px; }
+.aviso ul { margin: 6px 0 0 18px; }
+.aviso.error { background: #FCE9E6; color: #8A2A1E; }
+.aviso.ok { background: #EAF6EF; color: #155E3E; }
+.aviso.info { background: #FFF6E9; color: #7A4307; }
+
+/* ---------------------------------------------------------------- pie */
+.pie { background: var(--marino); color: #C9D1E6; padding: 54px 0 40px; font-size: 14px; }
+.pie .contenedor { display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+.pie .marca { color: var(--blanco); }
+.pie .marca small { color: var(--gris-claro); }
+.pie p { max-width: 380px; margin-top: 14px; }
+.pie-enlaces { display: flex; gap: 48px; flex-wrap: wrap; }
+.pie-enlaces h4 { font-family: var(--texto); font-size: 13px; color: var(--blanco); margin-bottom: 10px; letter-spacing: 0; }
+.pie-enlaces a { display: block; padding: 3px 0; }
+.pie-enlaces a:hover { color: var(--lima); }
+.pie-final { width: min(1180px, 100% - 40px); margin: 40px auto 0; padding-top: 22px; border-top: 1px solid var(--marino-3); color: var(--gris-claro); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .menu { display: none; }
+  .barra .contenedor { height: 64px; }
+}
+
+/* =====================================================================
+   La caja en 3D: queda fija en pantalla y se desarma mientras se baja
+   ===================================================================== */
+.desarme { position: relative; height: 560vh; background: linear-gradient(180deg, var(--crema) 0%, #EFE9DC 100%); }
+.desarme-fijo { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#lienzo-caja { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.desarme-textos { position: relative; height: 100%; pointer-events: none; }
+.etapa { display: block; width: min(380px, 34vw); position: absolute; left: 32px; top: 50%; margin-top: -120px; max-width: 380px; opacity: 0; transition: none; }
+.etapa h2 { font-size: clamp(30px, 3.6vw, 48px); margin: 10px 0 12px; }
+.etapa p { color: var(--gris); font-size: 17px; }
+.desarme-progreso { position: absolute; left: 50%; bottom: 28px; width: 160px; margin-left: -80px; height: 4px; border-radius: 99px; background: rgba(14, 26, 58, .12); overflow: hidden; }
+.desarme-progreso i { display: block; height: 100%; width: 0; background: var(--naranja); }
+.desarme-alternativa { display: none; padding: 90px 0; }
+.desarme.sin-3d { height: auto; }
+.desarme.sin-3d .desarme-fijo { display: none; }
+.desarme.sin-3d .desarme-alternativa { display: block; }
+
+@media (max-width: 760px) {
+  /* En el celular el texto va abajo y la caja arriba */
+  .etapa { width: auto; left: 20px; right: 20px; top: auto; bottom: 64px; margin-top: 0; max-width: none;
+          background: rgba(246, 243, 236, .88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+          padding: 18px 20px; border-radius: 20px; border: 1px solid var(--linea); }
+  .etapa h2 { font-size: 26px; margin: 6px 0 8px; }
+  .etapa p { font-size: 15px; }
+  .desarme-progreso { bottom: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desarme { height: 420vh; }
+}
