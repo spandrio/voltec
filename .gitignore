@@ -20,3 +20,10 @@ Thumbs.db
 # IDE / editor files
 .vscode/
 .idea/
+
+# Firmware: redes WiFi y contraseñas reales
+firmware/**/secretos.h
+firmware/**/build/
+
+# Base SQLite de pruebas locales
+src/database/sqlite/

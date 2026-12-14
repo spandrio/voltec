@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 class Database
 {
-  private const ALLOWED_DRIVERS = ["mysql", "pgsql"];
+  private const ALLOWED_DRIVERS = ["mysql", "pgsql", "sqlite"];
 
   private string $driver;
   private string $host;
@@ -35,15 +35,26 @@ class Database
       return $this->connection;
     }
 
+    if ($this->driver === "sqlite") {
+      return $this->connection = $this->conectarSqlite();
+    }
+
     try {
       $port = $_ENV["DB_PORT"] ?? ($this->driver === "pgsql" ? "5432" : "3306");
       $dsn = $this->buildDsn($port);
 
-      $this->connection = new PDO($dsn, $this->username, $this->password, [
+      $opciones = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-      ]);
+      ];
+      // Bases en la nube (por ejemplo TiDB Cloud) exigen conexion cifrada: DB_SSL=si
+      if ($this->driver === "mysql" && in_array(strtolower($_ENV["DB_SSL"] ?? ""), ["si", "true", "1"], true)) {
+        $atributoCa = class_exists("Pdo\\Mysql") ? constant("Pdo\\Mysql::ATTR_SSL_CA") : PDO::MYSQL_ATTR_SSL_CA;
+        $opciones[$atributoCa] = self::certificadosDelSistema();
+      }
+
+      $this->connection = new PDO($dsn, $this->username, $this->password, $opciones);
 
       return $this->connection;
     } catch (PDOException $e) {
@@ -83,6 +94,63 @@ class Database
 
       throw $e;
     }
+  }
+
+  /**
+   * SQLite: la base es un solo archivo (DB_NAME) dentro de storage/.
+   * Si todavia no tiene tablas, las crea con sqlite/esquema.sql.
+   */
+  private function conectarSqlite(): PDO
+  {
+    require_once __DIR__ . "/sqlite/ConexionSqlite.php";
+    $nombre = basename($this->dbName !== "" ? $this->dbName : "voltec.sqlite");
+    $carpeta = dirname(__DIR__, 2) . "/storage";
+    $archivo = $carpeta . "/" . $nombre;
+
+    try {
+      if (!is_dir($carpeta)) {
+        mkdir($carpeta, 0775, true);
+      }
+      $conexion = new ConexionSqlite("sqlite:" . $archivo, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+      ]);
+      $conexion->exec("PRAGMA foreign_keys = ON");
+      $conexion->exec("PRAGMA busy_timeout = 5000");
+      $conexion->exec("PRAGMA journal_mode = WAL");
+
+      $hayTablas = $conexion->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'usuarios'")->fetchColumn();
+      if ((int) $hayTablas === 0) {
+        $conexion->exec(file_get_contents(__DIR__ . "/sqlite/esquema.sql"));
+      }
+
+      return $conexion;
+    } catch (PDOException $e) {
+      throw new RuntimeException("Fallo en la conexión a la base de datos", 0, $e);
+    }
+  }
+
+  /** Archivo con los certificados raiz del servidor (para verificar la base en la nube). */
+  private static function certificadosDelSistema(): string
+  {
+    if (!empty($_ENV["DB_SSL_CA"])) {
+      return $_ENV["DB_SSL_CA"];
+    }
+    $candidatos = [
+      openssl_get_cert_locations()["default_cert_file"] ?? "",
+      "/etc/ssl/certs/ca-certificates.crt",
+      "/etc/pki/tls/certs/ca-bundle.crt",
+      "/etc/ssl/cert.pem",
+      // copia propia de los certificados raiz, por si el servidor no los tiene
+      __DIR__ . "/certificados/ca-raiz.pem",
+    ];
+    foreach ($candidatos as $archivo) {
+      if ($archivo !== "" && is_file($archivo)) {
+        return $archivo;
+      }
+    }
+    throw new RuntimeException("No se encontraron los certificados del sistema para la conexion SSL");
   }
 
   private function buildDsn(string $port): string
