@@ -15,12 +15,14 @@ use Slim\Views\PhpRenderer;
  */
 class ControladorPanel
 {
+  /** Recibe sus dependencias desde bootstrap.php (inyeccion de dependencias). */
   public function __construct(
     private readonly PhpRenderer $vistas,
     private readonly ServicioEnergia $energia,
     private readonly RepositorioDispositivos $dispositivos,
   ) {}
 
+  /** Id del usuario logueado; lo puso authMiddleware en el pedido. */
   private static function idUsuario(Pedido $pedido): int
   {
     return (int) $pedido->getAttribute("user_id");
@@ -38,6 +40,10 @@ class ControladorPanel
 
   // ---------------------------------------------------------------- vincular (QR)
 
+  /**
+   * GET /vincular/{codigo}: la pagina que abre el celular al escanear el QR de la caja.
+   * Valida el codigo y responde 409 (conflicto) si la caja no existe o ya es de otra cuenta.
+   */
   public function mostrarVinculo(Pedido $pedido, Respuesta $respuesta, array $parametros): Respuesta
   {
     $codigo = strtoupper((string) $parametros["codigo"]);
@@ -62,6 +68,7 @@ class ControladorPanel
     ], "layouts/app.php");
   }
 
+  /** POST /vincular/{codigo}: el boton "Si, vincular". Si sale bien, va al panel de esa caja. */
   public function confirmarVinculo(Pedido $pedido, Respuesta $respuesta, array $parametros): Respuesta
   {
     $datos = (array) $pedido->getParsedBody();
@@ -86,6 +93,7 @@ class ControladorPanel
 
   // ---------------------------------------------------------------- panel
 
+  /** GET /panel: lista de cajas del usuario. Si tiene una sola, entra directo a esa. */
   public function inicio(Pedido $pedido, Respuesta $respuesta): Respuesta
   {
     $cajas = $this->dispositivos->listarDelUsuario(self::idUsuario($pedido));
@@ -100,6 +108,7 @@ class ControladorPanel
     ], "layouts/app.php");
   }
 
+  /** GET /panel/{id}: el panel de consumo. Manda el resumen inicial; despues panel.js lo actualiza. */
   public function ver(Pedido $pedido, Respuesta $respuesta, array $parametros): Respuesta
   {
     $dispositivo = $this->dispositivoDelUsuario($pedido, $parametros);
@@ -159,6 +168,7 @@ class ControladorPanel
     return responderJson($respuesta, $this->energia->resumenPanel($dispositivo));
   }
 
+  /** POST /panel/{id}/ajustes: nombre de la caja, tarifa y nombres de las tomas. */
   public function guardarAjustes(Pedido $pedido, Respuesta $respuesta, array $parametros): Respuesta
   {
     $dispositivo = $this->dispositivoDelUsuario($pedido, $parametros);
@@ -185,6 +195,7 @@ class ControladorPanel
     return redirigir($respuesta, "/panel/{$dispositivo['id']}?guardado=1");
   }
 
+  /** POST /panel/{id}/desvincular: la caja queda libre (sin duenio) y vuelve a mostrar el QR. */
   public function desvincular(Pedido $pedido, Respuesta $respuesta, array $parametros): Respuesta
   {
     $dispositivo = $this->dispositivoDelUsuario($pedido, $parametros);

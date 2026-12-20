@@ -21,8 +21,10 @@ use Psr\Http\Message\ServerRequestInterface as Pedido;
  */
 class ControladorEquipo
 {
+  /** Solo necesita el servicio: toda la logica del reporte esta ahi. */
   public function __construct(private readonly ServicioEnergia $energia) {}
 
+  /** POST /api/equipo/reporte: recibe el JSON de la caja y le contesta con las ordenes de la web. */
   public function reporte(Pedido $pedido, Respuesta $respuesta): Respuesta
   {
     $cuerpo = json_decode((string) $pedido->getBody(), true);

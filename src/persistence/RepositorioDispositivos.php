@@ -14,10 +14,12 @@ class RepositorioDispositivos
 {
   public const CANTIDAD_TOMAS = 3;
 
+  /** Recibe la conexion compartida (inyeccion de dependencias). */
   public function __construct(private readonly Database $baseDeDatos) {}
 
   private bool $zonaHorariaLista = false;
 
+  /** Conexion con la zona horaria argentina ya puesta (una sola vez por pedido). */
   private function conexion(): PDO
   {
     $conexion = $this->baseDeDatos->getConnection();
@@ -33,6 +35,7 @@ class RepositorioDispositivos
 
   // ---------------------------------------------------------------- dispositivos
 
+  /** La caja con ese codigo de 6 letras, o false. La usan el reporte del ESP32 y la pagina del QR. */
   public function buscarPorCodigo(string $codigo): array|false
   {
     $consulta = $this->conexion()->prepare("SELECT * FROM dispositivos WHERE codigo = :codigo");
@@ -41,6 +44,7 @@ class RepositorioDispositivos
     return $consulta->fetch();
   }
 
+  /** La caja solo si es de ese usuario (control de duenio en el WHERE). Si no es suya, false. */
   public function buscarDelUsuario(int $idDispositivo, int $idUsuario): array|false
   {
     $consulta = $this->conexion()->prepare(
@@ -51,6 +55,7 @@ class RepositorioDispositivos
     return $consulta->fetch();
   }
 
+  /** Todas las cajas vinculadas a un usuario, en el orden en que las vinculo. */
   public function listarDelUsuario(int $idUsuario): array
   {
     $consulta = $this->conexion()->prepare(
@@ -81,6 +86,7 @@ class RepositorioDispositivos
     });
   }
 
+  /** Asigna la caja al usuario, solo si todavia esta libre. */
   public function vincular(int $idDispositivo, int $idUsuario): void
   {
     $this->conexion()->prepare(
@@ -90,6 +96,7 @@ class RepositorioDispositivos
     )->execute([":usuario" => $idUsuario, ":id" => $idDispositivo]);
   }
 
+  /** Libera la caja. El "AND usuario_id" impide desvincular una caja ajena. */
   public function desvincular(int $idDispositivo, int $idUsuario): void
   {
     $this->conexion()->prepare(
@@ -97,12 +104,14 @@ class RepositorioDispositivos
     )->execute([":usuario" => $idUsuario, ":id" => $idDispositivo]);
   }
 
+  /** Guarda la hora del ultimo reporte: con ella el panel sabe si la caja esta "En vivo". */
   public function marcarContacto(int $idDispositivo): void
   {
     $this->conexion()->prepare("UPDATE dispositivos SET ultimo_contacto = CURRENT_TIMESTAMP WHERE id = :id")
       ->execute([":id" => $idDispositivo]);
   }
 
+  /** Nombre, tarifa y nombres de tomas en una transaccion: se guarda todo junto o nada. */
   public function guardarAjustes(int $idDispositivo, string $nombre, float $tarifa, array $nombresTomas): void
   {
     $this->baseDeDatos->runTransaction(function (PDO $conexion) use ($idDispositivo, $nombre, $tarifa, $nombresTomas) {
@@ -120,6 +129,7 @@ class RepositorioDispositivos
 
   // ---------------------------------------------------------------- tomas
 
+  /** Las 3 tomas de la caja, ordenadas por numero. */
   public function listarTomas(int $idDispositivo): array
   {
     $consulta = $this->conexion()->prepare("SELECT * FROM tomas WHERE dispositivo_id = :id ORDER BY numero");
@@ -151,6 +161,7 @@ class RepositorioDispositivos
     ]);
   }
 
+  /** Orden de prender/apagar desde la web: la caja la recibe en la respuesta a su proximo reporte. */
   public function cambiarEncendido(int $idDispositivo, int $numero, bool $encendida): void
   {
     $this->conexion()->prepare(
@@ -158,6 +169,7 @@ class RepositorioDispositivos
     )->execute([":encendida" => $encendida ? 1 : 0, ":dispositivo" => $idDispositivo, ":numero" => $numero]);
   }
 
+  /** Pide rearmar una toma cortada por proteccion (y que quede prendida). */
   public function pedirRearme(int $idDispositivo, int $numero): void
   {
     $this->conexion()->prepare(
@@ -186,6 +198,7 @@ class RepositorioDispositivos
 
   // ---------------------------------------------------------------- lecturas
 
+  /** Segundos desde la ultima lectura guardada de esa toma (null si nunca hubo). */
   public function ultimaLecturaHace(int $idDispositivo, int $numero): ?int
   {
     $consulta = $this->conexion()->prepare(
@@ -198,6 +211,7 @@ class RepositorioDispositivos
     return $segundos === null || $segundos === false ? null : (int) $segundos;
   }
 
+  /** Agrega una fila al historial de mediciones (la tabla lecturas). */
   public function guardarLectura(int $idDispositivo, int $numero, array $datos): void
   {
     $this->conexion()->prepare(
@@ -251,6 +265,7 @@ class RepositorioDispositivos
     return $consulta->fetchAll();
   }
 
+  /** Segundos desde el ultimo reporte, calculados por la base para no depender del reloj de PHP. */
   public function segundosDesdeContacto(array $dispositivo): ?int
   {
     if ($dispositivo["ultimo_contacto"] === null) {

@@ -2,8 +2,14 @@
 
 declare(strict_types=1);
 
+/**
+ * CAPA DE DATOS: abre la conexion PDO con la base (MySQL / TiDB Cloud en el servidor).
+ * La conexion se crea la primera vez que se usa y despues se reutiliza (una por pedido).
+ * Tambien ofrece runTransaction para que varias consultas se guarden todas juntas o ninguna.
+ */
 class Database
 {
+  // Lista blanca de motores de base de datos aceptados.
   private const ALLOWED_DRIVERS = ["mysql", "pgsql", "sqlite"];
 
   private string $driver;
@@ -13,6 +19,7 @@ class Database
   private string $password;
   private ?PDO $connection = null;
 
+  /** Lee los datos de conexion del .env (con valores por defecto para la PC). No conecta todavia. */
   public function __construct()
   {
     $this->driver = $_ENV["DB_DRIVER"] ?? "mysql";
@@ -29,6 +36,7 @@ class Database
     $this->password = $_ENV["DB_PASS"] ?? "root";
   }
 
+  /** Devuelve la conexion; si no existe, la crea con las opciones de seguridad de abajo. */
   public function getConnection(): PDO
   {
     if ($this->connection !== null) {
@@ -43,6 +51,9 @@ class Database
       $port = $_ENV["DB_PORT"] ?? ($this->driver === "pgsql" ? "5432" : "3306");
       $dsn = $this->buildDsn($port);
 
+      // ERRMODE_EXCEPTION: un error de SQL lanza excepcion (no pasa en silencio).
+      // FETCH_ASSOC: cada fila llega como array con nombres de columna.
+      // EMULATE_PREPARES false: la base recibe el SQL y los datos por separado (preparadas reales).
       $opciones = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -57,6 +68,7 @@ class Database
       $this->connection = new PDO($dsn, $this->username, $this->password, $opciones);
 
       return $this->connection;
+    // Mensaje generico hacia afuera: el detalle (host, usuario) no se muestra al visitante.
     } catch (PDOException $e) {
       throw new RuntimeException(
         "Fallo en la conexión a la base de datos",
@@ -69,6 +81,8 @@ class Database
   /**
    * @param Closure(PDO): mixed $tr
    */
+  // Transaccion: begin -> se ejecuta la funcion -> commit. Si algo falla, rollBack deshace todo
+  // y la excepcion sigue hacia arriba. Asi nunca queda una caja creada sin sus 3 tomas, por ejemplo.
   public function runTransaction(Closure $tr): mixed
   {
     $conn = $this->getConnection();
@@ -153,6 +167,7 @@ class Database
     throw new RuntimeException("No se encontraron los certificados del sistema para la conexion SSL");
   }
 
+  /** DSN = la "direccion" de la base para PDO. utf8mb4 permite acentos, ñ y emojis. */
   private function buildDsn(string $port): string
   {
     if ($this->driver === "pgsql") {

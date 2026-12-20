@@ -177,6 +177,8 @@ void leer(int i) {
   }
 }
 
+// Rearma las tomas que el usuario pidio desde la web (solo si estaban cortadas).
+// Prender/apagar no se aplica aca: lo decide leer() con lo que vino en la respuesta del servidor.
 void aplicarOrdenesDeLaWeb() {
   for (int i = 0; i < 3; i++) {
     if (rearmePedido[i] && ch[i].estado == CORTADO) {
@@ -187,10 +189,12 @@ void aplicarOrdenesDeLaWeb() {
   }
 }
 
+// El rele de cada toma queda cerrado solo si su estado es ACTIVO; en cualquier otro estado, abierto.
 void aplicarReles() {
   for (int i = 0; i < 3; i++) digitalWrite(RELE[i], ch[i].estado == ACTIVO ? RELE_ON : RELE_OFF);
 }
 
+// "Web OK" en la pantalla: hubo respuesta del servidor en los ultimos 20 s.
 bool servidorEnLinea() {
   return huboRespuesta && millis() - ultimaRespuestaOk < SERVIDOR_CAIDO_MS;
 }
@@ -278,6 +282,8 @@ void conectarWifi() {
   }
 }
 
+// TAREA DE RED (nucleo 0): cada 5 s arma el reporte, lo manda por HTTPS y aplica la respuesta.
+// Si el WiFi o el servidor fallan, solo esta tarea espera: la medicion y la proteccion (loop, nucleo 1) siguen.
 void tareaRed(void *) {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
@@ -327,6 +333,8 @@ GFXcanvas16 cabecera(320, 36);
 bool pantallaQrDibujada = false;
 int qrX0, qrY0, qrEscala;   // donde dibujar el QR (los usa la funcion de abajo)
 
+// =============================================================== pantalla ILI9341
+// Todo se dibuja primero en memoria (canvas) y despues se manda entero: asi la pantalla no parpadea.
 void centrado(GFXcanvas16 &g, int cx, int y, int tam, uint16_t col, const char *s) {
   int16_t x1, y1; uint16_t w, h;
   g.setTextSize(tam); g.getTextBounds(s, 0, 0, &x1, &y1, &w, &h);
@@ -347,6 +355,7 @@ void dibujarModulosQr(esp_qrcode_handle_t qr) {
         tft.fillRect(qrX0 + (x + 2) * qrEscala, qrY0 + (y + 2) * qrEscala, qrEscala, qrEscala, C_FONDO);
 }
 
+// Debajo del QR: si hay WiFi y servidor, o que esta buscando red.
 void lineaEstadoQr() {
   const char *texto; uint16_t color;
   // Textos de 15 letras como maximo: a partir de x=222 entran justo en los 320 px.
@@ -358,6 +367,7 @@ void lineaEstadoQr() {
   tft.setTextSize(1); tft.setTextColor(C_SUAVE); tft.setCursor(222, 213); tft.print(texto);
 }
 
+// Caja sin duenio: muestra el QR con la direccion /vincular/CODIGO y el codigo en letras.
 void pantallaQr() {
   if (!pantallaQrDibujada) {
     tft.fillScreen(C_FONDO);
@@ -386,6 +396,7 @@ void pantallaQr() {
   lineaEstadoQr();
 }
 
+// Tarjeta de una toma en la pantalla: nombre, estado, W, V, A y kWh.
 void dibujarTarjeta(int i) {
   Canal &c = ch[i];
   GFXcanvas16 &g = tarjeta;
@@ -446,6 +457,7 @@ void dibujarTarjeta(int i) {
   tft.drawRGBBitmap(2 + i * (TW + 4), TY, g.getBuffer(), TW, TH);
 }
 
+// Franja de arriba: codigo de la caja y estado de WiFi y servidor.
 void dibujarCabecera() {
   GFXcanvas16 &g = cabecera;
   char s[24];
@@ -468,6 +480,7 @@ void dibujarCabecera() {
   tft.drawRGBBitmap(0, 0, g.getBuffer(), 320, 36);
 }
 
+// Caja vinculada: cabecera + las 3 tarjetas.
 void pantallaConsumo() {
   if (pantallaQrDibujada) { tft.fillScreen(C_FONDO); pantallaQrDibujada = false; }
   dibujarCabecera();
@@ -494,6 +507,8 @@ void setup() {
   xTaskCreatePinnedToCore(tareaRed, "red", 8192, nullptr, 1, nullptr, 0);
 }
 
+// LOOP (nucleo 1): cada 1 s lee los 3 PZEM, aplica la proteccion y los reles, y dibuja la pantalla.
+// Los datos compartidos con la tarea de red se tocan solo con el candado tomado.
 void loop() {
   static unsigned long ultima = 0;
   if (millis() - ultima < PERIODO_LECTURA_MS) return;

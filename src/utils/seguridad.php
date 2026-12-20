@@ -20,6 +20,7 @@ function csrfValido(?string $token): bool
   return is_string($token) && !empty($_SESSION["token_csrf"]) && hash_equals($_SESSION["token_csrf"], $token);
 }
 
+/** Respuesta JSON para la caja y para panel.js. no-store: el navegador no guarda datos viejos en cache. */
 function responderJson(ResponseInterface $respuesta, array $datos, int $codigo = 200): ResponseInterface
 {
   $respuesta->getBody()->write(json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION));
@@ -41,6 +42,7 @@ function pesos(float $valor, int $decimales = 0): string
   return "$ " . number_format($valor, $decimales, ",", ".");
 }
 
+/** Numero con coma decimal y punto de miles (formato argentino). */
 function numeroAr(float $valor, int $decimales = 1): string
 {
   return number_format($valor, $decimales, ",", ".");

@@ -32,6 +32,7 @@ class ServicioEnergia
   /** Lista blanca: cualquier estado que no este aca se guarda como SIN_DATOS. */
   private const ESTADOS_VALIDOS = ["ACTIVO", "INICIANDO", "SIN_DATOS", "CORTADO", "APAGADA"];
 
+  /** Usa el repositorio para todo lo que es base de datos (inyeccion de dependencias). */
   public function __construct(private readonly RepositorioDispositivos $dispositivos) {}
 
   // ================================================================ lado ESP32
@@ -261,6 +262,7 @@ class ServicioEnergia
     ];
   }
 
+  /** Alertas de una toma para el panel: corte por proteccion (con boton Rearmar) y consumo vampiro. */
   private static function alertasDeToma(array $toma, float $tarifa): array
   {
     $alertas = [];
@@ -306,6 +308,7 @@ class ServicioEnergia
     return $series;
   }
 
+  /** "45 s", "12 min", "3 h" o "2 dias": para mostrar hace cuanto se conecto la caja. */
   private static function tiempoLegible(int $segundos): string
   {
     if ($segundos < 120) {

@@ -6,6 +6,12 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
+/**
+ * CAPA DE CONTROLADORES: registro, login y logout.
+ * Lee el formulario, le pide al AuthService que valide y decide la respuesta:
+ * la misma pagina con los errores (422) o una redireccion 303 (Post/Redirect/Get).
+ * El controlador maneja la sesion; las reglas (que es un email valido, largo de la contrasena) estan en el servicio.
+ */
 class AuthController
 {
   public function __construct(
@@ -13,6 +19,7 @@ class AuthController
     private readonly AuthService $auth,
   ) {}
 
+  /** GET /auth/register: muestra el formulario. Si viene de un QR, guarda a donde volver. */
   public function showRegister(Request $request, Response $response): Response
   {
     return view($this->renderer, $response, "auth/register.php", [
@@ -20,12 +27,14 @@ class AuthController
     ]);
   }
 
+  /** POST /auth/register: crea la cuenta o vuelve a mostrar el formulario con los errores. */
   public function register(Request $request, Response $response): Response
   {
     $data = $request->getParsedBody() ?? [];
 
     $resultado = $this->auth->registrar($data);
 
+    // 422 = los datos llegaron pero no son validos. "old" rellena el formulario para no tipear todo de nuevo.
     if (!empty($resultado["errores"])) {
       return view($this->renderer, $response->withStatus(422), "auth/register.php", [
         "errores" => $resultado["errores"],
@@ -41,6 +50,7 @@ class AuthController
     return $response->withHeader("Location", "/auth/login?registrado=1" . $siguiente)->withStatus(303);
   }
 
+  /** GET /auth/login: formulario de ingreso (con aviso "Cuenta creada" si viene del registro). */
   public function showLogin(Request $request, Response $response): Response
   {
     $params = $request->getQueryParams();
@@ -51,6 +61,7 @@ class AuthController
     ]);
   }
 
+  /** POST /auth/login: verifica email y contrasena; si estan bien, guarda el usuario en la sesion. */
   public function login(Request $request, Response $response): Response
   {
     $data = $request->getParsedBody() ?? [];
@@ -76,11 +87,13 @@ class AuthController
     $_SESSION["user_id"] = $usuario["id"];
     $_SESSION["user_nombre"] = $usuario["nombre"];
 
+    // Solo rutas internas (que empiezan con "/"): no se redirige a otro sitio que venga en el formulario.
     $destino = is_string($redirect) && str_starts_with($redirect, "/") ? $redirect : "/panel";
 
     return $response->withHeader("Location", $destino)->withStatus(303);
   }
 
+  /** GET /auth/logout: borra los datos de la sesion y la destruye. */
   public function logout(Request $request, Response $response): Response
   {
     $_SESSION = [];

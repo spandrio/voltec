@@ -14,6 +14,8 @@
   let tomaElegida = leerTomaElegida();      // 0 = todas
   let esperandoAccion = false;
 
+  // Ayudas: buscar un elemento, formato de pesos y numeros argentinos, y escapar texto.
+  // escapar() evita XSS: los nombres que escribe el usuario se muestran como texto, nunca como HTML.
   const elemento = (id) => document.getElementById(id);
   const formatoPesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
   const numero = (valor, decimales = 1) =>
@@ -29,6 +31,7 @@
     try { return Number(localStorage.getItem(`voltec-toma-${window.PANEL.id}`)) || 0; } catch { return 0; }
   }
 
+  // Cambia la toma que se ve (0 = todas), la anota en la URL y en el navegador, y redibuja.
   function elegirToma(numeroToma) {
     tomaElegida = numeroToma;
     history.replaceState(null, "", numeroToma ? `#toma-${numeroToma}` : "#todas");
@@ -58,6 +61,7 @@
     dibujarTomas();
   }
 
+  // Pastilla "En vivo" / "Sin conexion" (en_linea = la caja reporto hace menos de 30 s).
   function dibujarConexion() {
     const pastilla = elemento("estado-conexion");
     const enLinea = resumen.dispositivo.en_linea;
@@ -65,6 +69,7 @@
     pastilla.textContent = enLinea ? "En vivo" : "Sin conexión";
   }
 
+  // Botones "Todas / Toma 1 / Toma 2 / Toma 3" de arriba del panel.
   function dibujarSelector() {
     const opciones = [{ numero: 0, nombre: "Todas" }, ...resumen.tomas];
     elemento("selector").innerHTML = opciones.map((opcion) => `
@@ -103,6 +108,7 @@
       </div>`;
   }
 
+  // Avisos de corte y de consumo vampiro (los calcula el servidor; aca solo se muestran).
   function dibujarAlertas() {
     const alertas = resumen.alertas.filter((a) => !tomaElegida || !a.toma || a.toma === tomaElegida);
     elemento("alertas").innerHTML = alertas.map((alerta) => `
@@ -113,6 +119,7 @@
       </div>`).join("");
   }
 
+  // Una tarjeta por toma: estado, V, A, W, barra de carga y botones Prender/Apagar/Rearmar.
   function dibujarTomas() {
     const visibles = resumen.tomas.filter((t) => !tomaElegida || t.numero === tomaElegida);
     const contenedor = elemento("tomas");
@@ -208,6 +215,8 @@
     } catch { /* sin red: se reintenta en el proximo ciclo */ }
   }
 
+  // Manda la orden (prender, apagar, rearmar) al servidor con el token CSRF en la cabecera.
+  // Mientras espera, los botones quedan deshabilitados para no mandar la orden dos veces.
   async function enviarAccion(accion, numeroToma) {
     esperandoAccion = true;
     dibujarTomas();

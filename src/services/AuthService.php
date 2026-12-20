@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
+/**
+ * CAPA DE SERVICIO: reglas de las cuentas (validar el registro y el ingreso).
+ * No sabe de HTTP ni de SQL: recibe datos, devuelve ["errores" => [...]] y usa el repositorio.
+ */
 class AuthService
 {
   public function __construct(private readonly UsuarioRepository $usuarios) {}
 
+  /** Valida los datos del registro; si estan bien, crea la cuenta. Devuelve la lista de errores (vacia = ok). */
   public function registrar(array $data): array
   {
     $nombre = trim((string) ($data["nombre"] ?? ""));
@@ -19,6 +24,7 @@ class AuthService
       $errores[] = "El nombre es obligatorio.";
     }
 
+    // Validacion del lado del servidor: aunque el formulario tenga "required", se puede saltear.
     if ($email === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
       $errores[] = "Ingresá un email válido.";
     }
@@ -31,6 +37,7 @@ class AuthService
       $errores[] = "Las contraseñas no coinciden.";
     }
 
+    // Solo se consulta la base si el resto ya esta bien (una consulta menos).
     if (empty($errores) && $this->usuarios->existeEmail($email)) {
       $errores[] = "Ya existe una cuenta registrada con ese email.";
     }
@@ -45,6 +52,7 @@ class AuthService
     return ["errores" => []];
   }
 
+  /** Verifica email y contrasena. Devuelve el usuario o un error. */
   public function autenticar(string $email, string $password): array
   {
     if ($email === "" || $password === "") {
