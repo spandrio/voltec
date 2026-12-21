@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/recursos/voltec.css">
+<?php /* Estilos solo de estas dos paginas: mitad azul con la marca y mitad con el formulario. */ ?>
 <style>
 body { background: var(--crema); min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 .lado-marca { background: var(--marino); color: var(--blanco); padding: 48px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
@@ -36,6 +37,7 @@ body { background: var(--crema); min-height: 100vh; display: grid; grid-template
     <span>Voltec Ergon<small>Eco Smart Grid</small></span>
   </a>
   <div>
+<?php /* Mensaje distinto si la persona llego escaneando el QR de una caja. */ ?>
     <?php if (!empty($desdeQr)): ?>
       <h2>Estás a un paso de vincular tu caja.</h2>
       <p>Ingresá o creá tu cuenta y la caja que escaneaste queda asociada a vos.</p>
@@ -45,4 +47,5 @@ body { background: var(--crema); min-height: 100vh; display: grid; grid-template
     <?php endif; ?>
   </div>
 </aside>
+<?php /* El <main> se abre aca y lo cierran login.php y register.php. */ ?>
 <main class="lado-form">

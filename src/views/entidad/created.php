@@ -2,6 +2,7 @@
 /**
  * views/entidad/created.php
  * Renderizado por PhpRenderer en POST /entidad cuando los datos son válidos.
+ * NO SE USA: ProductosController redirige al detalle (303) en vez de mostrar esta vista.
  * Variables disponibles: $nombre, $precio, $descripcion.
  */
 $precioFmt = number_format((float) $precio, 2, ',', '.');

@@ -1,4 +1,5 @@
 <?php
+// VISTA DEL CRUD DE EJEMPLO: "no encontrado". El controlador la manda con codigo 404.
 $id = $id ?? '';
 ?>
 <!DOCTYPE html>

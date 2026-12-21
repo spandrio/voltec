@@ -1,6 +1,9 @@
+<?php /* VISTA: confirmar vinculacion (GET /vincular/{codigo}). Solo con sesion (authMiddleware). */ ?>
+<?php /* Abrir el enlace no vincula nada: hace falta apretar el boton (POST con token CSRF). */ ?>
 <section class="centrado">
   <div class="tarjeta caja-chica">
     <span class="antetitulo">Vincular caja</span>
+<?php /* $error trae el motivo si fallo (codigo invalido, caja de otra persona...). Se muestra con html(). */ ?>
     <?php if ($error): ?>
       <h1>No se pudo vincular</h1>
       <div class="aviso error"><?= html($error) ?></div>

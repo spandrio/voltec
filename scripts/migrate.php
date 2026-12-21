@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use Dotenv\Dotenv;
 
+// SCRIPT DE MIGRACIONES. Se corre a mano en la consola: php scripts/migrate.php (no es parte de la web).
+// Lee los .sql de src/database/migrations en orden (001, 002...) y aplica solo los que faltan.
+// Anota cada archivo aplicado en la tabla schema_migrations: asi ninguno se aplica dos veces.
 $projectRoot = dirname(__DIR__);
 
 require $projectRoot . '/vendor/autoload.php';
@@ -12,6 +15,7 @@ Dotenv::createImmutable($projectRoot)->safeLoad();
 
 require_once $projectRoot . '/src/database/database.php';
 
+// Solo por consola: si se abre desde el navegador, se corta.
 if (PHP_SAPI !== 'cli') {
   fwrite(STDERR, "Este script solo puede ejecutarse desde CLI.\n");
   exit(1);
@@ -23,6 +27,7 @@ if (in_array('--help', $argv, true) || in_array('-h', $argv, true)) {
   exit(0);
 }
 
+// Hace todo el trabajo. run() devuelve el codigo de salida: 0 bien, 1 error.
 final class SqlMigrationRunner
 {
   private const MIGRATION_TABLE = 'schema_migrations';
@@ -32,6 +37,7 @@ final class SqlMigrationRunner
     private readonly string $projectRoot
   ) {}
 
+  // Pasos: carpeta -> tabla de control -> archivos .sql -> cuales faltan -> aplicar uno por uno.
   public function run(): int
   {
     $migrationDirectory = $this->resolveMigrationDirectory();
@@ -72,6 +78,7 @@ final class SqlMigrationRunner
     return 0;
   }
 
+  // Acepta dos ubicaciones de la carpeta; usa la primera que tenga archivos .sql.
   private function resolveMigrationDirectory(): ?string
   {
     $candidates = [
@@ -111,6 +118,7 @@ final class SqlMigrationRunner
       return [];
     }
 
+    // Orden natural (002 antes que 010): es el orden en que hay que aplicarlas.
     natsort($files);
 
     $migrations = [];
@@ -148,6 +156,7 @@ final class SqlMigrationRunner
     return array_map(static fn($filename): string => (string) $filename, $filenames);
   }
 
+  // Crea schema_migrations si no existe (con la sintaxis de PostgreSQL o de MySQL/TiDB).
   private function ensureMigrationTable(PDO $pdo): void
   {
     $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
@@ -186,6 +195,9 @@ final class SqlMigrationRunner
 
     fwrite(STDOUT, 'Aplicando ' . $migration['filename'] . "...\n");
 
+    // Cada migracion va en una transaccion junto con su registro en schema_migrations.
+    // Ojo: en MySQL/TiDB un CREATE o ALTER confirma solo (commit implicito). Por eso se pregunta
+    // inTransaction() antes de commit/rollback, y un error a mitad de un archivo puede dejar parte hecha.
     $pdo->beginTransaction();
 
     try {
@@ -220,6 +232,7 @@ final class SqlMigrationRunner
 }
 
 try {
+  // Punto de entrada: crea la conexion, corre las migraciones y sale con su codigo.
   $runner = new SqlMigrationRunner(new Database(), $projectRoot);
   exit($runner->run());
 } catch (Throwable $throwable) {

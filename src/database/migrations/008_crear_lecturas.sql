@@ -9,6 +9,8 @@ CREATE TABLE lecturas (
     potencia DECIMAL(8,1) NOT NULL,
     energia_kwh DECIMAL(12,3) NOT NULL,
     creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- Indice compuesto: "hoy", "este mes" y el grafico buscan por caja, toma y rango de fechas.
     KEY idx_lecturas_toma_fecha (dispositivo_id, numero_toma, creado_en),
+    -- Si se borra la caja, se borra su historial.
     CONSTRAINT fk_lecturas_dispositivo FOREIGN KEY (dispositivo_id) REFERENCES dispositivos (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

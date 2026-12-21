@@ -1,4 +1,6 @@
 <?php
+// VISTA DEL CRUD DE EJEMPLO: formulario "Nuevo modulo" (GET /entidad/create, y POST /entidad con 422 si hay errores).
+// htmlspecialchars() hace lo mismo que html(): escapa todo lo que se imprime (evita XSS).
 $categorias = $categorias ?? [];
 $errores = $errores ?? [];
 $old = $old ?? [];
@@ -67,6 +69,7 @@ textarea{resize:vertical;min-height:90px;}
       </div>
     <?php endif; ?>
 
+<?php /* Formulario POST normal; $old repone lo escrito si hubo errores. */ ?>
     <form method="POST" action="/entidad">
       <label for="nombre">Nombre del módulo</label>
       <input type="text" id="nombre" name="nombre" placeholder="Ej: Toma inteligente Eco Smart Grid"

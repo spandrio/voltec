@@ -2,6 +2,7 @@
 /**
  * views/entidad/store.php
  * Renderizado por PhpRenderer en GET /create/entidad y, si falla la validación, en POST /entidad.
+ * NO SE USA: el formulario que se muestra es create.php.
  * Variables disponibles: $errores (array), $old (array) — ambas opcionales.
  */
 $errores = $errores ?? [];

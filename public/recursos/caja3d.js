@@ -8,11 +8,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
+// Elementos de la portada (views/index.php) que usa este script.
 const seccion = document.getElementById("caja");
 const lienzo = document.getElementById("lienzo-caja");
 const pasos = [...document.querySelectorAll(".desarme .etapa")];
 const indicador = document.querySelector(".desarme-progreso i");
 
+// Accesibilidad: si la persona pidio menos movimiento, no hay suavizado ni balanceo.
+// En el celular se baja la calidad (menos pixeles y sin sombras) para que ande fluido.
 const reducirMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esCelular = matchMedia("(max-width: 760px)").matches;
 
@@ -37,9 +40,11 @@ const generador = new THREE.PMREMGenerator(renderizador);
 escena.environment = generador.fromScene(new RoomEnvironment(), 0.04).texture;
 escena.environmentIntensity = 0.55;
 
+// Camara con 30 grados de apertura; su posicion se recalcula en cada cuadro (dibujar).
 const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 const objetivo = new THREE.Vector3();
 
+// Luces: una general (cielo y suelo) y un "sol" que hace sombras. El piso es invisible y solo recibe la sombra.
 escena.add(new THREE.HemisphereLight(0xfff7ea, 0x8a8f9c, 0.8));
 const sol = new THREE.DirectionalLight(0xfff4e6, 2.2);
 sol.position.set(5, 10, 7);
@@ -77,10 +82,12 @@ for (let i = 1; i <= 3; i++) {
   DESARME[`toma_${i}`] = { mueve: B(0, -70, 0), etapa: 4.5 };
 }
 
+// Estado: piezas encontradas en el modelo, el grupo de cables y si ya termino de cargar.
 const piezas = [];
 let cables = null;
 let listo = false;
 
+// Carga del modelo 3D (comprimido con Draco). Si falla, se muestra la lista de piezas (clase sin-3d).
 const cargador = new GLTFLoader();
 const draco = new DRACOLoader();
 draco.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
@@ -119,6 +126,7 @@ cargador.load("/recursos/caja.glb", (gltf) => {
 let avance = 0;          // 0 = arriba de la sección, 1 = al terminar
 let avanceSuave = 0;
 
+// smoothstep: pasa de 0 a 1 entre a y b, arrancando y frenando suave.
 const suave = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 
 /** Cuánto está desarmada una pieza (0 armada, 1 desarmada) según su etapa. */
@@ -128,12 +136,14 @@ function cuantoDesarmada(etapa, p) {
   return sale * vuelve;
 }
 
+// Avance del scroll dentro de la seccion: 0 al entrar, 1 al terminar.
 function calcularAvance() {
   const caja = seccion.getBoundingClientRect();
   const recorrido = caja.height - innerHeight;
   avance = recorrido > 0 ? Math.min(Math.max(-caja.top / recorrido, 0), 1) : 0;
 }
 
+// Muestra el texto de la etapa que corresponde al avance (aparece y se va suave) y la barrita de progreso.
 function actualizarTextos(p) {
   pasos.forEach((paso) => {
     const desde = Number(paso.dataset.desde), hasta = Number(paso.dataset.hasta);
@@ -145,6 +155,7 @@ function actualizarTextos(p) {
   if (indicador) indicador.style.width = `${p * 100}%`;
 }
 
+// Ajusta el lienzo y la camara al tamano de la ventana.
 function ajustarTamano() {
   const ancho = lienzo.clientWidth, alto = lienzo.clientHeight;
   renderizador.setSize(ancho, alto, false);
@@ -159,6 +170,7 @@ function ajustarTamano() {
 
 const temporal = new THREE.Vector3();
 let tiempoAnterior = 0;
+// Un cuadro: mueve cada pieza entre armada y desarmada, ubica la camara y dibuja la escena.
 function dibujar(tiempo) {
   // Suavizado por tiempo (no por cuadro): anda igual en un celular lento que en una PC
   const dt = Math.min(tiempo - tiempoAnterior, 500);

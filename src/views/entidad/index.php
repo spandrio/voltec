@@ -1,6 +1,7 @@
 <?php
 /**
  * views/entidad/index.php
+ * VISTA DEL CRUD DE EJEMPLO: lista de modulos. Cada modulo es un enlace a su detalle.
  * Renderizado por PhpRenderer en GET /entidad.
  * Variables disponibles: $productos (array), $limit (int|null) — el límite aplicado, si lo hubo.
  */

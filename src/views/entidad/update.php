@@ -1,4 +1,5 @@
 <?php
+// VISTA DEL CRUD DE EJEMPLO: editar un modulo (GET /entidad/update/{id}). Guarda con fetch y PUT.
 $producto = $producto ?? [];
 $categorias = $categorias ?? [];
 $errores = $errores ?? [];
@@ -130,6 +131,7 @@ textarea{resize:vertical;min-height:90px;}
       erroresLista.innerHTML = '';
 
       const formData = new FormData(form);
+      // Se arma un JSON con los campos; el servidor lo lee con getParsedBody() (BodyParsingMiddleware).
       const payload = {
         nombre: formData.get('nombre'),
         precio: formData.get('precio'),
@@ -140,6 +142,7 @@ textarea{resize:vertical;min-height:90px;}
       };
 
       try {
+        // PUT con fetch. Respuestas: 200 {id}, 422 {errores}, 404 {error}, 401 sin sesion.
         const res = await fetch(form.action, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -155,6 +158,7 @@ textarea{resize:vertical;min-height:90px;}
 
         if (!res.ok) {
           const errores = data.errores || [data.error || 'No se pudo guardar el módulo.'];
+          // Se insertan como HTML. Es seguro porque los mensajes son textos fijos del servidor, no lo que escribe el usuario.
           erroresLista.innerHTML = errores.map((e) => `<li>${e}</li>`).join('');
           erroresBox.style.display = 'block';
           btn.disabled = false;

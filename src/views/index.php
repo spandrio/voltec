@@ -1,4 +1,9 @@
 <?php
+// PORTADA PUBLICA (GET /): presentacion de la consultora Voltec y de su producto Voltec Ergon.
+// No tiene controlador: la ruta de bootstrap.php la muestra directo. Todo es fijo salvo $logueado,
+// que cambia los botones (Ingresar / Crear cuenta, o Mi panel).
+// Los numeros del cuadro de la portada son DATOS DE EJEMPLO (lo dice su etiqueta), no vienen de una caja.
+// Partes: estilos, barra, portada, franja de cifras, caja 3D, como funciona, funciones, calculadora, cierre, pie y scripts.
 $logueado = !empty($_SESSION["user_id"]);
 ?>
 <!DOCTYPE html>
@@ -47,6 +52,7 @@ $logueado = !empty($_SESSION["user_id"]);
 .demo-fila { display: flex; align-items: center; justify-content: space-between; padding: 9px 2px; font-size: 14px; border-bottom: 1px solid var(--linea); }
 .demo-fila:last-child { border-bottom: 0; }
 .demo-fila .izq { display: flex; align-items: center; gap: 10px; }
+/* Globo de aviso que se superpone al cuadro de ejemplo */
 .demo-aviso {
   position: absolute; left: -38px; bottom: 0; width: 300px;
   background: var(--marino); color: var(--blanco);
@@ -118,6 +124,7 @@ $logueado = !empty($_SESSION["user_id"]);
 .cierre h2 { font-size: clamp(38px, 5vw, 62px); margin-bottom: 18px; }
 .cierre p { color: #C2CAE0; font-size: 18px; max-width: 560px; margin: 0 auto 32px; }
 
+/* Tablet y celular: las grillas pasan a 2 columnas y despues a 1 */
 @media (max-width: 960px) {
   .portada .contenedor, .pasos, .calculadora { grid-template-columns: 1fr; }
   .funciones { grid-template-columns: 1fr 1fr; }
@@ -136,6 +143,7 @@ $logueado = !empty($_SESSION["user_id"]);
 </head>
 <body>
 
+<?php /* Barra de arriba: logo, menu con anclas (#como, #funciones...) y botones segun haya sesion o no. */ ?>
 <header class="barra" id="barra">
   <div class="contenedor">
     <a href="/" class="marca">
@@ -173,6 +181,7 @@ $logueado = !empty($_SESSION["user_id"]);
       <p class="nota">Enchufás la caja, escaneás el QR de su pantalla y ya está vinculada.</p>
     </div>
 
+<?php /* Cuadro de ejemplo del panel: los valores estan escritos a mano. */ ?>
     <div class="demo">
       <div class="tarjeta" style="position:relative">
         <span class="etiqueta-ejemplo">Datos de ejemplo</span>
@@ -186,6 +195,7 @@ $logueado = !empty($_SESSION["user_id"]);
           <div class="demo-cifra"><span>CO₂ hoy</span><b>1,46 kg</b></div>
         </div>
         <div class="demo-grafico" aria-hidden="true">
+<?php /* Barras del grafico de ejemplo: alturas fijas en %; las de mas de 80 se pintan naranja. */ ?>
           <?php foreach ([18, 22, 20, 35, 64, 88, 70, 30, 24, 26, 52, 92, 96, 60, 34, 28, 26, 30, 44, 38] as $alto): ?>
             <i class="<?= $alto > 80 ? 'alto' : '' ?>" style="height:<?= $alto ?>%"></i>
           <?php endforeach; ?>
@@ -207,6 +217,7 @@ $logueado = !empty($_SESSION["user_id"]);
 <section class="franja">
   <div class="contenedor">
     <h2>Tu factura te dice cuánto pagaste. Esto te dice por qué.</h2>
+<?php /* Cifras del sistema real: 3 tomas, lectura cada 1 s, corte a 8 A y 0,325 kg de CO2 por kWh (ServicioEnergia). */ ?>
     <div class="franja-cifras">
       <div><b>3</b><span>tomas medidas por separado, cada una con su propio medidor</span></div>
       <div><b>1 s</b><span>entre cada lectura de volts, amperes y watts</span></div>
@@ -218,9 +229,11 @@ $logueado = !empty($_SESSION["user_id"]);
 
 <!-- ================= LA CAJA EN 3D (se desarma al bajar) ================= -->
 <section class="desarme" id="caja" aria-label="La caja Eco Smart Grid por dentro">
+<?php /* La seccion es muy alta (560vh) y esta capa queda fija (sticky): mientras se baja, caja3d.js desarma el modelo. */ ?>
   <div class="desarme-fijo">
     <canvas id="lienzo-caja" aria-hidden="true"></canvas>
     <div class="desarme-textos contenedor">
+<?php /* Cada .etapa es un texto; data-desde y data-hasta dicen en que parte del recorrido (0 a 1) se ve. */ ?>
       <div class="etapa" data-desde="-1" data-hasta="0.09">
         <span class="antetitulo">La caja Eco Smart Grid</span>
         <h2>Una caja. Tres tomas. Todo a la vista.</h2>
@@ -281,6 +294,7 @@ $logueado = !empty($_SESSION["user_id"]);
         <div class="paso"><b>02</b><div><h3>Escaneás el QR</h3><p>Con la cámara del celu. Iniciás sesión (o te creás una cuenta) y la caja queda vinculada a vos. Nadie más la puede ver.</p></div></div>
         <div class="paso"><b>03</b><div><h3>Elegís qué toma mirar</h3><p>En el panel ves cada toma por separado o todas juntas: watts, pesos, CO₂, alertas. Y las prendés o apagás desde donde estés.</p></div></div>
       </div>
+<?php /* Ilustracion de la pantalla de la caja. El QR lo dibuja el script de abajo y es decorativo. */ ?>
       <figure class="pantalla-caja">
         <div class="lcd">
           <div>
@@ -303,6 +317,7 @@ $logueado = !empty($_SESSION["user_id"]);
     <h2>No solo mide. Te explica.</h2>
     <p class="bajada">Convertimos volts y amperes en cosas que se entienden: plata, kilos de CO₂ y avisos concretos.</p>
 
+<?php /* Seis tarjetas fijas que describen las funciones del producto. */ ?>
     <div class="funciones">
       <article class="funcion">
         <div class="icono" style="background:#FFF1E2">$</div>
@@ -349,6 +364,7 @@ $logueado = !empty($_SESSION["user_id"]);
       <div class="entradas">
         <div class="control">
           <label for="aparato">Aparato</label>
+<?php /* Cada opcion trae "watts|horas por dia"; el script la separa con split("|"). */ ?>
           <select id="aparato">
             <option value="1000|0.5">Pava eléctrica (1.000 W)</option>
             <option value="150|24" selected>Heladera (150 W)</option>
@@ -372,6 +388,7 @@ $logueado = !empty($_SESSION["user_id"]);
           <input type="number" id="tarifa" value="270" min="1" step="1">
         </div>
       </div>
+<?php /* aria-live: los lectores de pantalla anuncian el resultado cada vez que cambia. */ ?>
       <div class="salidas" aria-live="polite">
         <div class="resultado lima"><span>Te cuesta por mes</span><b id="pesos-mes">—</b><small id="kwh-mes"></small></div>
         <div class="resultado"><span>Huella de carbono por mes</span><b id="co2-mes">—</b><small id="km-auto"></small></div>
@@ -387,6 +404,7 @@ $logueado = !empty($_SESSION["user_id"]);
     <span class="antetitulo claro">¿Tenés una caja?</span>
     <h2>Escaneá el QR y empezá a ver.</h2>
     <p>Creá tu cuenta en un minuto. Cuando escanees la pantalla de la caja, queda vinculada sola.</p>
+<?php /* El boton final cambia segun haya sesion o no. */ ?>
     <a class="boton boton-lima flecha" href="<?= $logueado ? '/panel' : '/auth/register' ?>"><?= $logueado ? 'Ir a mi panel' : 'Crear mi cuenta' ?> </a>
   </div>
 </section>
@@ -405,10 +423,12 @@ $logueado = !empty($_SESSION["user_id"]);
       <div><h4>Cuenta</h4><a href="/auth/login">Ingresar</a><a href="/auth/register">Crear cuenta</a><a href="/panel">Mi panel</a></div>
     </div>
   </div>
+<?php /* date("Y"): el anio se actualiza solo. */ ?>
   <div class="pie-final">© <?= date("Y") ?> Voltec · E.E.S.T. N°4 Berazategui</div>
 </footer>
 
 <script>
+// SCRIPTS DE LA PORTADA: corren en el navegador y no le piden nada al servidor.
 // Borde de la barra al bajar
 const barra = document.getElementById("barra");
 addEventListener("scroll", () => barra.classList.toggle("con-borde", scrollY > 10), { passive: true });
@@ -420,6 +440,7 @@ const formatoPesos = new Intl.NumberFormat("es-AR", { style: "currency", currenc
 const formatoNumero = (valor, decimales = 1) => valor.toLocaleString("es-AR", { maximumFractionDigits: decimales, minimumFractionDigits: decimales });
 const elemento = (id) => document.getElementById(id);
 
+// Al elegir un aparato se cargan su potencia y horas tipicas en los controles.
 function elegirAparato() {
   const [watts, horas] = elemento("aparato").value.split("|").map(Number);
   elemento("watts").value = watts;
@@ -427,6 +448,8 @@ function elegirAparato() {
   recalcular();
 }
 
+// Cuenta: kWh por mes = W x horas x 30 / 1000; pesos = kWh x tarifa; CO2 = kWh x 0,325.
+// El servidor hace la misma cuenta, pero con los kWh que mide de verdad cada toma.
 function recalcular() {
   const watts = Number(elemento("watts").value);
   const horas = Number(elemento("horas").value);
@@ -443,6 +466,7 @@ function recalcular() {
   elemento("pesos-anio").textContent = formatoPesos.format(kwhMes * tarifa * 12);
 }
 
+// Se recalcula con cada cambio. La llamada a elegirAparato() de abajo hace la primera cuenta.
 elemento("aparato").addEventListener("change", elegirAparato);
 ["watts", "horas", "tarifa"].forEach((id) => elemento(id).addEventListener("input", recalcular));
 elegirAparato();
@@ -452,10 +476,12 @@ elegirAparato();
   const lienzo = elemento("qr-ilustracion");
   const pincel = lienzo.getContext("2d");
   let semilla = 7;
+  // Generador pseudoaleatorio con semilla fija: el dibujo sale siempre igual.
   const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
   pincel.fillStyle = "#fff"; pincel.fillRect(0, 0, 29, 29);
   pincel.fillStyle = "#0E1A3A";
   for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (azar() > 0.52) pincel.fillRect(x, y, 1, 1);
+  // Los tres cuadrados de las esquinas, como en un QR de verdad.
   for (const [x, y] of [[0, 0], [22, 0], [0, 22]]) {
     pincel.fillStyle = "#0E1A3A"; pincel.fillRect(x, y, 7, 7);
     pincel.fillStyle = "#fff"; pincel.fillRect(x + 1, y + 1, 5, 5);
@@ -464,6 +490,7 @@ elegirAparato();
   }
 })();
 </script>
+<?php /* Three.js (el motor 3D) se baja de un CDN. El importmap dice de donde sale "three"; caja3d.js es un modulo. */ ?>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",

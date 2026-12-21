@@ -1,4 +1,5 @@
 <?php
+// VISTA DEL CRUD DE EJEMPLO: detalle de un modulo (GET /entidad/{id}), con botones Editar y Eliminar.
 $producto = $producto ?? [];
 $precioFmt = number_format((float) ($producto['precio'] ?? 0), 2, ',', '.');
 ?>
@@ -83,6 +84,7 @@ h1{font-family:var(--display);font-size:26px;color:var(--navy-deep);margin-botto
       btn.textContent = 'Eliminando...';
 
       try {
+        // DELETE con fetch (un formulario HTML solo manda GET o POST). 401 = sin sesion: va al login.
         const res = await fetch(`/entidad/${btn.dataset.id}`, {
           method: 'DELETE',
           headers: { 'Accept': 'application/json' },

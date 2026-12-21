@@ -1,3 +1,5 @@
+<?php /* VISTA: Mis cajas (GET /panel). ControladorPanel le pasa $cajas: solo las del usuario de la sesion. */ ?>
+<?php /* Se muestra dentro de layouts/app.php. */ ?>
 <section class="encabezado-panel">
   <div>
     <span class="antetitulo">Mis cajas</span>
@@ -5,6 +7,7 @@
   </div>
 </section>
 
+<?php /* Sin cajas: explica como vincular con el QR o escribiendo el codigo. */ ?>
 <?php if (!$cajas): ?>
   <div class="tarjeta vacio">
     <div class="vacio-icono">▦</div>
@@ -15,6 +18,7 @@
 <?php else: ?>
   <div class="lista-cajas">
     <?php foreach ($cajas as $caja): ?>
+<?php /* Cada caja es un enlace a su panel. (int) asegura que en la URL vaya un numero. */ ?>
       <a class="tarjeta caja-item" href="/panel/<?= (int) $caja["id"] ?>">
         <b><?= html($caja["nombre"]) ?></b>
         <span class="gris">Código <?= html($caja["codigo"]) ?></span>
