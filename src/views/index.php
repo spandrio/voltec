@@ -1,5 +1,5 @@
 <?php
-// PORTADA PUBLICA (GET /): presentacion de la consultora Voltec y de su producto Voltec Ergon.
+// PORTADA PUBLICA (GET /): presentacion de Voltec, el proyecto de la caja Eco Smart Grid, hecho por la consultora Voltec Ergon.
 // No tiene controlador: la ruta de bootstrap.php la muestra directo. Todo es fijo salvo $logueado,
 // que cambia los botones (Ingresar / Crear cuenta, o Mi panel).
 // Los numeros del cuadro de la portada son DATOS DE EJEMPLO (lo dice su etiqueta), no vienen de una caja.
